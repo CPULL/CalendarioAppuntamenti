@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario Appuntamenti</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="logo">📅 Calendario</div>
+  <nav>
+    <button data-view="agenda" class="active">🗓 Agenda</button>
+    <button data-view="specialists">👥 Specialisti</button>
+    <button data-view="therapists">🩺 Terapisti</button>
+    <button data-view="patients">🧑‍⚕️ Pazienti</button>
+  </nav>
+</aside>
+
+<main id="main">
+
+  <!-- ═══ AGENDA ═══ -->
+  <section class="view active" id="view-agenda">
+    <div class="view-header">
+      <h2>Agenda</h2>
+      <button class="btn btn-secondary btn-sm" id="btn-print" style="display:none;">🖨 Stampa</button>
+    </div>
+    <div class="content">
+      <div class="agenda-toolbar">
+        <div class="view-toggle">
+          <button data-agview="day">Giorno</button>
+          <button data-agview="week">Settimana</button>
+          <button data-agview="month" class="active">Mese</button>
+        </div>
+        <select id="agenda-location-filter" class="filter-select">
+          <option value="">Tutti i centri</option>
+          <option value="Ponti Rossi">Ponti Rossi</option>
+          <option value="Porcellane">Porcellane</option>
+          <option value="Poggio">Poggio</option>
+          <option value="Polidiagnostico">Polidiagnostico</option>
+        </select>
+        <select id="agenda-specialist-filter" class="filter-select">
+          <option value="">Tutti gli specialisti</option>
+        </select>
+        <div class="agenda-nav">
+          <button class="btn btn-secondary btn-sm" id="agenda-prev">&#8249;</button>
+          <span id="agenda-label"></span>
+          <button class="btn btn-secondary btn-sm" id="agenda-next">&#8250;</button>
+          <button class="btn btn-secondary btn-sm" id="agenda-today">Oggi</button>
+        </div>
+      </div>
+      <div id="agenda-body" style="flex:1;overflow:auto;display:flex;flex-direction:column;"></div>
+    </div>
+  </section>
+
+  <!-- ═══ SPECIALISTS LIST ═══ -->
+  <section class="view" id="view-specialists">
+    <div class="view-header">
+      <h2>Specialisti</h2>
+      <button class="btn btn-primary" id="btn-new-specialist">+ Nuovo</button>
+    </div>
+    <div class="content" id="specialists-list"></div>
+  </section>
+
+  <!-- ═══ SPECIALIST EDIT ═══ -->
+  <section class="view" id="view-specialist-edit">
+    <div class="view-header">
+      <h2 id="edit-view-title">Nuovo Specialista</h2>
+      <button class="btn btn-secondary" id="btn-back-specialists">← Indietro</button>
+      <button class="btn btn-danger" id="btn-delete-specialist" style="display:none;">Elimina</button>
+      <button class="btn btn-primary" id="btn-save-specialist">Salva</button>
+    </div>
+    <div class="content">
+      <div style="max-width:560px;display:flex;flex-direction:column;gap:16px;">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nome</label>
+            <input type="text" id="f-name" placeholder="Nome e cognome" />
+          </div>
+          <div class="form-group">
+            <label>Tipo</label>
+            <input type="text" id="f-tipo" placeholder="es. Psicologo" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Telefono</label>
+            <input type="text" id="f-phone" placeholder="+39 000 0000000" />
+          </div>
+          <div class="form-group">
+            <label>Durata slot (minuti)</label>
+            <input type="number" id="f-slot" value="30" min="5" max="240" step="5" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Centro</label>
+            <select id="f-location">
+              <option value="Ponti Rossi">Ponti Rossi</option>
+              <option value="Porcellane">Porcellane</option>
+              <option value="Poggio">Poggio</option>
+              <option value="Polidiagnostico">Polidiagnostico</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Orario inizio predefinito</label>
+            <select id="f-start"></select>
+          </div>
+          <div class="form-group">
+            <label>Orario fine predefinito</label>
+            <select id="f-end"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Colore</label>
+          <div class="color-picker" id="color-picker"></div>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="f-suspended" />
+          <label for="f-suspended">Sospeso</label>
+        </div>
+      </div>
+      <div id="availability-section">
+        <h3>Disponibilità</h3>
+        <div class="avail-calendar-nav">
+          <button id="avail-prev">&#8249;</button>
+          <span id="avail-month-label"></span>
+          <button id="avail-next">&#8250;</button>
+        </div>
+        <div class="avail-calendar-grid" id="avail-calendar-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ THERAPISTS LIST ═══ -->
+  <section class="view" id="view-therapists">
+    <div class="view-header">
+      <h2>Terapisti</h2>
+      <button class="btn btn-primary" id="btn-new-therapist">+ Nuovo</button>
+    </div>
+    <div class="content" id="therapists-list"></div>
+  </section>
+
+  <!-- ═══ THERAPIST EDIT ═══ -->
+  <section class="view" id="view-therapist-edit">
+    <div class="view-header">
+      <h2 id="therapist-edit-title">Nuovo Terapista</h2>
+      <button class="btn btn-secondary" id="btn-back-therapists">← Indietro</button>
+      <button class="btn btn-danger" id="btn-delete-therapist" style="display:none;">Elimina</button>
+      <button class="btn btn-primary" id="btn-save-therapist">Salva</button>
+    </div>
+    <div class="content">
+      <div style="max-width:400px;display:flex;flex-direction:column;gap:16px;">
+        <div class="form-group">
+          <label>Nome</label>
+          <input type="text" id="ft-name" placeholder="Nome e cognome" />
+        </div>
+        <div class="form-group">
+          <label>Telefono</label>
+          <input type="text" id="ft-phone" placeholder="+39 000 0000000" />
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="ft-suspended" />
+          <label for="ft-suspended">Sospeso</label>
+        </div>
+      </div>
+      <div id="therapist-appts-section" style="margin-top:24px;max-width:680px;display:none;">
+        <h3 style="font-size:.95rem;font-weight:600;margin-bottom:12px;">Appuntamenti futuri</h3>
+        <div id="therapist-appts-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ PATIENTS ═══ -->
+  <section class="view" id="view-patients">
+    <div class="view-header"><h2>Pazienti</h2></div>
+    <div class="content" style="padding:20px;display:flex;flex-direction:column;gap:16px;">
+      <div class="form-group" style="max-width:400px;">
+        <label>Cerca per nome o telefono</label>
+        <input type="text" id="patient-search" placeholder="Digita almeno 3 caratteri per cercare i pazienti..." autocomplete="off" style="width:420px;max-width:100%;" />
+      </div>
+      <div id="patient-results"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── Availability popup ── -->
+<div id="avail-popup">
+  <h4 id="avail-popup-date"></h4>
+  <div class="form-group">
+    <label>Inizio</label>
+    <select id="popup-start"></select>
+  </div>
+  <div class="form-group" style="margin-top:8px;">
+    <label>Fine</label>
+    <select id="popup-end"></select>
+  </div>
+  <div class="popup-footer">
+    <button class="btn btn-secondary btn-sm" id="popup-cancel">Annulla</button>
+    <button class="btn btn-primary btn-sm" id="popup-save">Salva</button>
+  </div>
+</div>
+
+<!-- ── Confirm modal ── -->
+<div class="modal-backdrop" id="confirm-modal">
+  <div class="modal">
+    <h3 id="confirm-title">Conferma</h3>
+    <p id="confirm-message"></p>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="confirm-cancel">Annulla</button>
+      <button class="btn btn-danger" id="confirm-ok">Conferma</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Appointment modal ── -->
+<div class="modal-backdrop" id="appt-modal">
+  <div class="modal">
+    <h3 id="appt-modal-title">Nuovo Appuntamento</h3>
+    <div class="specialist-badge" id="appt-specialist-badge"></div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Inizio</label>
+          <div class="time-picker" id="appt-start-picker">
+            <input type="number" id="appt-start-h" min="0" max="23" step="1" placeholder="HH" class="time-part" />
+            <span class="time-sep">:</span>
+            <input type="number" id="appt-start-m" min="0" max="59" step="5" placeholder="MM" class="time-part" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Fine</label>
+          <div class="time-picker" id="appt-end-picker">
+            <input type="number" id="appt-end-h" min="0" max="23" step="1" placeholder="HH" class="time-part" />
+            <span class="time-sep">:</span>
+            <input type="number" id="appt-end-m" min="0" max="59" step="5" placeholder="MM" class="time-part" />
+          </div>
+        </div>
+      </div>
+      <div id="appt-overlap-warning" class="overlap-warning">⚠️ Questo orario si sovrappone a un appuntamento esistente.</div>
+      <div class="form-group" style="max-width:none;">
+        <label>Nome paziente</label>
+        <div class="autocomplete-wrap">
+          <input type="text" id="appt-patient-name" placeholder="Nome e cognome" autocomplete="off" />
+          <div class="autocomplete-list" id="appt-autocomplete"></div>
+        </div>
+      </div>
+      <div class="form-group" style="max-width:none;">
+        <label>Telefono paziente</label>
+        <input type="text" id="appt-patient-phone" placeholder="+39 000 0000000" />
+      </div>
+      <div class="form-group" style="max-width:none;">
+        <label>Terapisti</label>
+        <div id="therapist-row-0" style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <div class="autocomplete-wrap" style="flex:1;">
+            <input type="text" id="appt-therapist-name-0" data-index="0" placeholder="Cerca terapista..." autocomplete="off" />
+            <input type="hidden" id="appt-therapist-id-0" value="" />
+            <div class="autocomplete-list" id="appt-therapist-autocomplete-0"></div>
+          </div>
+          <button type="button" id="appt-therapist-clear-0" class="btn btn-secondary btn-sm" title="Rimuovi">×</button>
+        </div>
+        <div id="therapist-row-1" style="display:none;align-items:center;gap:6px;margin-bottom:6px;">
+          <div class="autocomplete-wrap" style="flex:1;">
+            <input type="text" id="appt-therapist-name-1" data-index="1" placeholder="Inserisci terapista" autocomplete="off" />
+            <input type="hidden" id="appt-therapist-id-1" value="" />
+            <div class="autocomplete-list" id="appt-therapist-autocomplete-1"></div>
+          </div>
+          <button type="button" id="appt-therapist-clear-1" class="btn btn-secondary btn-sm" title="Rimuovi">×</button>
+        </div>
+        <div id="therapist-row-2" style="display:none;align-items:center;gap:6px;">
+          <div class="autocomplete-wrap" style="flex:1;">
+            <input type="text" id="appt-therapist-name-2" data-index="2" placeholder="Inserisci terapista" autocomplete="off" />
+            <input type="hidden" id="appt-therapist-id-2" value="" />
+            <div class="autocomplete-list" id="appt-therapist-autocomplete-2"></div>
+          </div>
+          <button type="button" id="appt-therapist-clear-2" class="btn btn-secondary btn-sm" title="Rimuovi">×</button>
+        </div>
+      </div>
+      <div class="form-group" style="max-width:none;">
+        <label>Note</label>
+        <textarea id="appt-notes" rows="3" maxlength="2000" style="resize:vertical;width:100%;padding:8px;border:1px solid var(--color-border);border-radius:6px;font-size:.875rem;font-family:inherit;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="appt-delete-btn" style="display:none;margin-right:auto;">Elimina</button>
+      <button class="btn btn-secondary" id="appt-cancel">Annulla</button>
+      <button class="btn btn-primary" id="appt-save">Salva</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Patient all appointments modal ── -->
+<div class="modal-backdrop" id="patient-all-modal">
+  <div class="modal modal-wide">
+    <h3 id="patient-all-title"></h3>
+    <div id="patient-all-list" class="patient-all-list"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="patient-all-close">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Print preview ── -->
+<div id="print-preview" style="display:none;">
+  <div id="print-content"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
